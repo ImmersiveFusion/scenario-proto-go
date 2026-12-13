@@ -1,0 +1,108 @@
+# Copyright 2026 ImmersiveFusion
+# SPDX-License-Identifier: Apache-2.0
+#
+# PR checks. No secrets, pull_request only (never pull_request_target),
+# read-only token, actions pinned by full commit SHA. The ci job is the
+# one required status check (.github/rulesets/main.json).
+name: build-check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    name: drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Generated code matches a fresh make regen
+        run: make drift
+      - name: Embedded conformance vectors match the submodule
+        run: make conformance-drift
+
+  pins:
+    name: pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Submodule URL and strict x.y.z tag pin
+        run: make check-submodule
+      - name: OTel proto tag in scenario-proto equals the otlp version in go.mod
+        run: make check-otel-pin
+
+  deps:
+    name: deps
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: go list -deps allowlist
+        run: make check-deps
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: gofmt
+        run: make fmt-check
+      - name: go vet
+        run: make vet
+      - name: go test
+        run: make test
+
+  # The one required status check. It passes only when every other job passed.
+  # if: always() makes it run when one of them fails, is cancelled or is
+  # skipped: GitHub counts a skipped required check as passed. A new job in
+  # this workflow must be added to needs.
+  ci:
+    name: ci
+    if: ${{ always() }}
+    needs: [drift, pins, deps, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$NEEDS" | jq -e 'length == 4 and all(.[]; .result == "success")' > /dev/null \
+            || { echo "::error::at least one job did not pass"; exit 1; }

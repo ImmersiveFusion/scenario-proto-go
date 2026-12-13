@@ -1,0 +1,45 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: ['config:recommended', 'helpers:pinGitHubActionDigests'],
+  // Nothing merges without the code owner's review (CODEOWNERS, rulesets).
+  automerge: false,
+  platformAutomerge: false,
+  // The git-submodules manager is off by default; turn it on. Tag mode: the
+  // .gitmodules branch is the current strict x.y.z scenario-proto tag, and
+  // Renovate opens a PR moving the submodule to the newest tag.
+  'git-submodules': {
+    enabled: true,
+  },
+  postUpdateOptions: ['gomodTidy'],
+  customManagers: [
+    {
+      description: 'buf, installed by make tools at BUF_VERSION.',
+      customType: 'regex',
+      managerFilePatterns: ['/^Makefile$/'],
+      matchStrings: ['BUF_VERSION := (?<currentValue>v[0-9.]+)'],
+      datasourceTemplate: 'go',
+      depNameTemplate: 'github.com/bufbuild/buf',
+    },
+  ],
+  packageRules: [
+    {
+      description: 'A scenario-proto bump fails the drift check by design: a contributor pushes make regen and make sync-conformance to the PR branch (RELEASING.md).',
+      matchManagers: ['git-submodules'],
+      automerge: false,
+      labels: ['scenario-proto-bump'],
+    },
+    {
+      description: 'The otlp version moves with the OTel proto tag scenario-proto pins (the cross-repo pin check), never on its own.',
+      matchManagers: ['gomod'],
+      matchPackageNames: ['go.opentelemetry.io/proto/otlp'],
+      enabled: false,
+    },
+    {
+      description: 'protoc-gen-go is installed at this version, so a bump regenerates code: it needs the same regen push as a submodule bump.',
+      matchManagers: ['gomod'],
+      matchPackageNames: ['google.golang.org/protobuf'],
+      automerge: false,
+      labels: ['regen-needed'],
+    },
+  ],
+}

@@ -1,0 +1,7 @@
+baseline:
+traffic:
+  requestsPerSecond: 10
+  roots:
+    - operation: { serviceId: web, operationId: get-product }
+      weight: 1
+  duration: 600s

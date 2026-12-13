@@ -1,0 +1,3 @@
+This directory holds a byte-for-byte copy of scenario-proto's conformance/
+directory, made by `make sync-conformance`. Do not edit it by hand:
+`make conformance-drift` fails when it differs from the submodule.

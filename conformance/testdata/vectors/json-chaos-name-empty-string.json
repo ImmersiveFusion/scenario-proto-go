@@ -1,0 +1,63 @@
+{
+  "baseline": {
+    "name": "object-store-example",
+    "services": [
+      {
+        "id": "web",
+        "resource": {
+          "attributes": [
+            { "key": "service.name", "value": { "stringValue": "storefront-web" } }
+          ]
+        },
+        "operations": [
+          {
+            "id": "get-product",
+            "kind": "SPAN_KIND_SERVER",
+            "attributes": [
+              { "key": "http.route", "value": { "stringValue": "/products/{id}" } }
+            ],
+            "latency": { "mean": "0.040s", "stddev": "0.010s" }
+          }
+        ]
+      },
+      {
+        "id": "store",
+        "resource": {
+          "attributes": [
+            { "key": "service.name", "value": { "stringValue": "object-store" } }
+          ]
+        },
+        "operations": [
+          {
+            "id": "get-object",
+            "kind": "SPAN_KIND_SERVER",
+            "attributes": [
+              { "key": "http.route", "value": { "stringValue": "/{bucket}/{key}" } }
+            ],
+            "latency": { "mean": "0.025s", "stddev": "0.008s" }
+          }
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "id": "web-get-object",
+        "from": { "serviceId": "web", "operationId": "get-product" },
+        "to": { "serviceId": "store", "operationId": "get-object" },
+        "attributes": [
+          { "key": "server.address", "value": { "stringValue": "objects.example.com" } }
+        ],
+        "timeout": "2s",
+        "retries": 2
+      }
+    ]
+  },
+  "traffic": {
+    "requestsPerSecond": 10,
+    "roots": [
+      { "operation": { "serviceId": "web", "operationId": "get-product" }, "weight": 1 }
+    ],
+    "duration": "600s"
+  },
+  "chaos": { "name": "" }
+}

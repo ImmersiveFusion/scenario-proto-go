@@ -1,0 +1,12 @@
+# Tools installed by make tools.
+/.tools/
+
+# Go test and coverage output.
+*.test
+*.out
+coverage.*
+
+# Editors and OS files.
+.idea/
+.vscode/
+.DS_Store

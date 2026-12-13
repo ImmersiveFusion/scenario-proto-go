@@ -1,0 +1,16 @@
+# Generates the Go bindings for the scenario-proto packages into this module.
+# Run through `make regen`, which runs buf from inside the scenario-proto
+# submodule (a buf v2 workspace whose second module is the pinned OTel proto
+# submodule) and limits generation to immersivefusion/ with --path. OTel types
+# are not generated here: their go_package maps them onto
+# go.opentelemetry.io/proto/otlp, pinned in go.mod.
+version: v2
+managed:
+  enabled: false
+plugins:
+  # protoc-gen-go is installed by `make tools` at the same version as the
+  # google.golang.org/protobuf requirement in go.mod.
+  - local: protoc-gen-go
+    out: .
+    opt:
+      - module=github.com/ImmersiveFusion/scenario-proto-go
