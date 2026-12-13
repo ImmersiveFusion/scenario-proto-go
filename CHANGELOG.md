@@ -5,6 +5,12 @@ All notable changes to this module are recorded here. Versions follow the
 
 ## Unreleased
 
+### Changed
+
+- `v0.1.0` is retracted: it was tagged on the LICENSE-only commit, before
+  the code landed. The first release is `v0.1.1`, generated from
+  `scenario-proto` `0.1.1`.
+
 ### Added
 
 - Repo scaffold, laid out like `opentelemetry-proto-go`: `go.mod` pinned to

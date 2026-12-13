@@ -15,14 +15,25 @@ tags.
   tag that `scenario-proto` pins. `tools/checks/otel-pin.sh` fails CI when they
   differ.
 
+## v0.1.0 is retracted
+
+`v0.1.0` was tagged on the LICENSE-only commit, before the code landed, and
+the Go module proxy cached it at once. A tag is never moved or deleted, so
+`go.mod` retracts it and the first real release is `v0.1.1`.
+
+To keep the one-to-one rule above, `scenario-proto` carries the tag `0.1.1` on
+the same commit as its `0.1.0`, and this module pins `0.1.1` and releases
+`v0.1.1`. The two `scenario-proto` tags hold the same format. From `0.1.1` on,
+every release follows the steps below unchanged.
+
 ## The first scaffold PR (one time)
 
 The scaffold commits `.gitmodules` without a gitlink, because `scenario-proto`
-has no `0.1.0` tag yet. Once it does, the first real PR:
+had no tag yet. The first real PR, pinned at `0.1.1` (see above):
 
 1. Adds the submodule at the tag:
-   `git submodule add -b 0.1.0 https://github.com/ImmersiveFusion/scenario-proto.git scenario-proto`,
-   then `git -C scenario-proto checkout 0.1.0` and
+   `git submodule add -b 0.1.1 https://github.com/ImmersiveFusion/scenario-proto.git scenario-proto`,
+   then `git -C scenario-proto checkout 0.1.1` and
    `git submodule update --init --recursive`. Check that `.gitmodules` still
    reads exactly as committed.
 2. Runs `make regen` and `make sync-conformance`, and commits the generated

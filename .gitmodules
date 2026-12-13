@@ -1,4 +1,4 @@
 [submodule "scenario-proto"]
 	path = scenario-proto
 	url = https://github.com/ImmersiveFusion/scenario-proto.git
-	branch = 0.1.0
+	branch = 0.1.1

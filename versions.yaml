@@ -8,7 +8,7 @@
 # after the bump PR merges (RELEASING.md).
 module-sets:
   scenario-proto:
-    version: v0.1.0
+    version: v0.1.1
     modules:
       - github.com/ImmersiveFusion/scenario-proto-go
 excluded-modules: []

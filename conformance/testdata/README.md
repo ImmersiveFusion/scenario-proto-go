@@ -33,7 +33,7 @@ against the same files.
 ```
 
 | Key | Meaning |
-|---|---|
+| --- | --- |
 | `name` | Lowercase letters, digits and dashes. Unique. |
 | `file` | `vectors/<name>.json`, `vectors/<name>.yaml` or `vectors/<name>.binpb.hex`, matching `format`. |
 | `format` | `json`, `yaml` or `binary`. |
