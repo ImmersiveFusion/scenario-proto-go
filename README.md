@@ -13,8 +13,6 @@ belongs in `scenario-proto`, not here.
 
 > **Status: development.** Every package is `v1development`. Anything may
 > change between releases until a package drops the `development` suffix.
-> The first release is `v0.1.1`. Until it is tagged, follow
-> [Before the first release](#before-the-first-release).
 
 A **strict** decoder **refuses** (rejects with a reason, acting on none of
 it) any scenario that breaks the rules in `scenario-proto`'s specification.
@@ -22,7 +20,6 @@ The **graph digest** is a SHA-256 fingerprint of the healthy system (the
 baseline graph) that every conforming reader computes the same way.
 
 - [Quick start](#quick-start)
-- [Before the first release](#before-the-first-release)
 - [Copy-and-paste example](#copy-and-paste-example)
 - [Packages](#packages)
 - [Building from source](#building-from-source)
@@ -57,9 +54,7 @@ step shows a separate PowerShell line.
    ```
 
    Go reports that it added `github.com/ImmersiveFusion/scenario-proto-go v0.1.1`.
-   If it reports an unknown revision instead, see
-   [Before the first release](#before-the-first-release). Do not use
-   `v0.1.0`: it is retracted and holds no code.
+   Do not use `v0.1.0`: it is retracted and holds no code.
 
 3. Save this complete program as `scenario-demo/main.go`:
 
@@ -167,32 +162,6 @@ step shows a separate PowerShell line.
 
 Every refusal wraps `decoder.ErrRefused`, so test for it with `errors.Is`.
 The rules are listed in [docs/reference.md](docs/reference.md#the-rules-decodebaselinestrict-enforces).
-
-## Before the first release
-
-The quick start needs `v0.1.1`, which is tagged after the code in this
-repository's first pull request merges. Until then, `go get` in step 2 reports
-an unknown revision. Use the source instead (you also need Git). While that
-pull request is open, the code is only on its `initial-import` branch, not on
-the default branch, so the command below clones `initial-import`. Once the
-pull request has merged, leave out `-b initial-import` to clone the default
-branch.
-
-1. Do step 1 of the quick start.
-2. Instead of step 2, run this in the `scenario-demo` folder. It clones the
-   code next to `scenario-demo` and points your module at that clone:
-
-   ```sh
-   git clone --recurse-submodules -b initial-import https://github.com/ImmersiveFusion/scenario-proto-go.git ../scenario-proto-go
-   go mod edit -replace=github.com/ImmersiveFusion/scenario-proto-go=../scenario-proto-go
-   ```
-
-3. Continue with step 3. In step 4, `go mod tidy` takes the module from the
-   clone.
-
-Once `v0.1.1` is tagged, remove the replacement with
-`go mod edit -dropreplace=github.com/ImmersiveFusion/scenario-proto-go`, then
-run the quick start's step 2 and `go mod tidy`.
 
 ## Copy-and-paste example
 
