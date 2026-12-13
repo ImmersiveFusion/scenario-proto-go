@@ -13,8 +13,16 @@ belongs in `scenario-proto`, not here.
 
 > **Status: development.** Every package is `v1development`. Anything may
 > change between releases until a package drops the `development` suffix.
+> The first release is `v0.1.1`. Until it is tagged, follow
+> [Before the first release](#before-the-first-release).
+
+A **strict** decoder **refuses** (rejects with a reason, acting on none of
+it) any scenario that breaks the rules in `scenario-proto`'s specification.
+The **graph digest** is a SHA-256 fingerprint of the healthy system (the
+baseline graph) that every conforming reader computes the same way.
 
 - [Quick start](#quick-start)
+- [Before the first release](#before-the-first-release)
 - [Copy-and-paste example](#copy-and-paste-example)
 - [Packages](#packages)
 - [Building from source](#building-from-source)
@@ -27,10 +35,12 @@ belongs in `scenario-proto`, not here.
 Read a scenario, check it against the strict rules, and print its graph
 digest.
 
-You need Go 1.26.0 or newer and `curl`. Before the first release you also
-need Git (step 2).
+You need Go 1.26.0 or newer and `curl`. Run the commands in bash or zsh
+(on Windows, Git Bash or WSL). They also work in PowerShell 7, except where a
+step shows a separate PowerShell line.
 
-1. Create a module for the program:
+1. Create a module for the program, and stay in its folder for every later
+   step:
 
    ```sh
    mkdir scenario-demo
@@ -47,18 +57,11 @@ need Git (step 2).
    ```
 
    Go reports that it added `github.com/ImmersiveFusion/scenario-proto-go v0.1.1`.
+   If it reports an unknown revision instead, see
+   [Before the first release](#before-the-first-release). Do not use
+   `v0.1.0`: it is retracted and holds no code.
 
-   **If Go reports an unknown revision `v0.1.1`, the release is not tagged
-   yet.** Use the source instead. From the `scenario-demo` folder:
-
-   ```sh
-   git clone --recurse-submodules https://github.com/ImmersiveFusion/scenario-proto-go.git ../scenario-proto-go
-   go mod edit -replace=github.com/ImmersiveFusion/scenario-proto-go=../scenario-proto-go
-   ```
-
-   Do not use `v0.1.0`: it is retracted and holds no code.
-
-3. Save this complete program as `main.go`:
+3. Save this complete program as `scenario-demo/main.go`:
 
    ```go
    package main
@@ -129,6 +132,9 @@ need Git (step 2).
    curl -fsSLO https://raw.githubusercontent.com/ImmersiveFusion/scenario-proto/0.1.1/examples/object-store-outage.json
    ```
 
+   In PowerShell, type `curl.exe` instead of `curl`, so that PowerShell does
+   not run its own web command.
+
 6. Run the program on the healthy system:
 
    ```sh
@@ -162,11 +168,38 @@ need Git (step 2).
 Every refusal wraps `decoder.ErrRefused`, so test for it with `errors.Is`.
 The rules are listed in [docs/reference.md](docs/reference.md#the-rules-decodebaselinestrict-enforces).
 
+## Before the first release
+
+The quick start needs `v0.1.1`, which is tagged after the code in this
+repository's first pull request merges. Until then, `go get` in step 2 reports
+an unknown revision. Use the source instead (you also need Git). While that
+pull request is open, the code is only on its `initial-import` branch, not on
+the default branch, so the command below clones `initial-import`. Once the
+pull request has merged, leave out `-b initial-import` to clone the default
+branch.
+
+1. Do step 1 of the quick start.
+2. Instead of step 2, run this in the `scenario-demo` folder. It clones the
+   code next to `scenario-demo` and points your module at that clone:
+
+   ```sh
+   git clone --recurse-submodules -b initial-import https://github.com/ImmersiveFusion/scenario-proto-go.git ../scenario-proto-go
+   go mod edit -replace=github.com/ImmersiveFusion/scenario-proto-go=../scenario-proto-go
+   ```
+
+3. Continue with step 3. In step 4, `go mod tidy` takes the module from the
+   clone.
+
+Once `v0.1.1` is tagged, remove the replacement with
+`go mod edit -dropreplace=github.com/ImmersiveFusion/scenario-proto-go`, then
+run the quick start's step 2 and `go mod tidy`.
+
 ## Copy-and-paste example
 
 A scenario written by hand in YAML: two services, one call between them, and
-no faults. Run this block in the `scenario-demo` folder from the quick start.
-It is complete; paste it unchanged.
+no faults. Run this block in bash or zsh, in the `scenario-demo` folder from
+the quick start. It is complete; paste it unchanged. The PowerShell 7 version
+follows it.
 
 ```sh
 cat > scenario.yaml <<'EOF'
@@ -213,6 +246,56 @@ traffic:
       weight: 1
   duration: 600s
 EOF
+go run . scenario.yaml
+```
+
+In PowerShell 7 (it writes the file as UTF-8 without a byte order mark, which the decoder requires):
+
+```powershell
+@'
+baseline:
+  name: object-store-example
+  services:
+    - id: web
+      resource:
+        attributes:
+          - key: service.name
+            value: { stringValue: storefront-web }
+      operations:
+        - id: get-product
+          kind: SPAN_KIND_SERVER
+          attributes:
+            - key: http.route
+              value: { stringValue: "/products/{id}" }
+          latency: { mean: 0.040s, stddev: 0.010s }
+    - id: store
+      resource:
+        attributes:
+          - key: service.name
+            value: { stringValue: object-store }
+      operations:
+        - id: get-object
+          kind: SPAN_KIND_SERVER
+          attributes:
+            - key: http.route
+              value: { stringValue: "/{bucket}/{key}" }
+          latency: { mean: 0.025s, stddev: 0.008s }
+  calls:
+    - id: web-get-object
+      from: { serviceId: web, operationId: get-product }
+      to: { serviceId: store, operationId: get-object }
+      attributes:
+        - key: server.address
+          value: { stringValue: objects.example.com }
+      timeout: 2s
+      retries: 2
+traffic:
+  requestsPerSecond: 10
+  roots:
+    - operation: { serviceId: web, operationId: get-product }
+      weight: 1
+  duration: 600s
+'@ | Set-Content scenario.yaml
 go run . scenario.yaml
 ```
 
