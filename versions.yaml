@@ -1,0 +1,14 @@
+# Copyright 2026 ImmersiveFusion
+# SPDX-License-Identifier: Apache-2.0
+#
+# The module set this repo releases, in the shape opentelemetry-proto-go uses.
+# The version is the next Go tag. It matches the scenario-proto tag pinned by
+# the submodule (.gitmodules branch), with a leading "v": tools/checks/submodule.sh
+# fails CI when they differ. The Go tag is created on GitHub by the maintainer
+# after the bump PR merges (RELEASING.md).
+module-sets:
+  scenario-proto:
+    version: v0.1.1
+    modules:
+      - github.com/ImmersiveFusion/scenario-proto-go
+excluded-modules: []

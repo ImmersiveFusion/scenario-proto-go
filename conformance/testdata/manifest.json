@@ -1,0 +1,1165 @@
+{
+  "vectors": [
+    {
+      "name": "json-baseline-chaos-absent",
+      "file": "vectors/json-baseline-chaos-absent.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720"
+    },
+    {
+      "name": "json-chaos-empty-object",
+      "file": "vectors/json-chaos-empty-object.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720"
+    },
+    {
+      "name": "json-chaos-null",
+      "file": "vectors/json-chaos-null.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "chaos is null: an empty chaos is spelled only as absent or {}",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-chaos-faults-empty-array",
+      "file": "vectors/json-chaos-faults-empty-array.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "empty chaos spelled other than {}",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-chaos-name-empty-string",
+      "file": "vectors/json-chaos-name-empty-string.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "empty chaos spelled other than {}",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-chaos-array",
+      "file": "vectors/json-chaos-array.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "chaos is not a JSON object",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-chaos-nonempty",
+      "file": "vectors/json-chaos-nonempty.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "accept" },
+      "refusal": "chaos present: the baseline reader runs the baseline case only",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duplicate-key-top-level",
+      "file": "vectors/json-duplicate-key-top-level.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "duplicate JSON key: traffic",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duplicate-key-nested",
+      "file": "vectors/json-duplicate-key-nested.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "duplicate JSON key: id",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-unknown-field-at-depth",
+      "file": "vectors/json-unknown-field-at-depth.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "unknown field at depth: Service.replicas",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-attribute-http-status",
+      "file": "vectors/json-banned-attribute-http-status.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline attribute key banned: http.response.status_code",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-attribute-grpc-status",
+      "file": "vectors/json-banned-attribute-grpc-status.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline attribute key banned: rpc.grpc.status_code",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-attribute-error-type",
+      "file": "vectors/json-banned-attribute-error-type.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline attribute key banned: error.type",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-attribute-exception-prefix",
+      "file": "vectors/json-banned-attribute-exception-prefix.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline attribute key banned: exception.*",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-attribute-otel-status-code",
+      "file": "vectors/json-banned-attribute-otel-status-code.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline sets span status: otel.status_code",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-attribute-otel-status-description",
+      "file": "vectors/json-banned-attribute-otel-status-description.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline sets span status: otel.status_description",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-attribute-graph-attributes",
+      "file": "vectors/json-banned-attribute-graph-attributes.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline attribute key banned in Graph.attributes: error.type",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-attribute-resource-attributes",
+      "file": "vectors/json-banned-attribute-resource-attributes.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline attribute key banned in a service resource: http.response.status_code",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-banned-key-nested-in-kvlist-is-data",
+      "file": "vectors/json-banned-key-nested-in-kvlist-is-data.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d1416e60a45f9a66205b8b1e59a9c103aae7c29a10585178b7d8ac32e9e9d17"
+    },
+    {
+      "name": "json-chaos-graph-pin-only",
+      "file": "vectors/json-chaos-graph-pin-only.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "accept" },
+      "refusal": "chaos present: the baseline reader runs the baseline case only",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-baseline-absent",
+      "file": "vectors/json-baseline-absent.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline graph missing",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-baseline-null",
+      "file": "vectors/json-baseline-null.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline graph missing: baseline is null",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-int64-number-above-2p53",
+      "file": "vectors/json-int64-number-above-2p53.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "64-bit integer written as a JSON number above 2^53",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-int64-number-at-2p53",
+      "file": "vectors/json-int64-number-at-2p53.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "729ad44f9bab9a8bda39306ea6cfe846153fb633345bdbe045f4e43d8e6f1849"
+    },
+    {
+      "name": "json-int64-string-above-2p53",
+      "file": "vectors/json-int64-string-above-2p53.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "ec53b044331ba513314f049bec7c043d68ca404964791f77abe5dcca4c5f71a6"
+    },
+    {
+      "name": "json-duration-plus-sign",
+      "file": "vectors/json-duration-plus-sign.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "Duration spelling: a + sign",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duration-leading-dot",
+      "file": "vectors/json-duration-leading-dot.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "Duration spelling: no digit before the dot",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duration-trailing-dot",
+      "file": "vectors/json-duration-trailing-dot.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "Duration spelling: no digit after the dot",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duration-leading-zero",
+      "file": "vectors/json-duration-leading-zero.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "Duration spelling: a leading zero",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duration-negative",
+      "file": "vectors/json-duration-negative.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "negative Duration",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duration-respelled",
+      "file": "vectors/json-duration-respelled.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "80a4cf6a6d869c9708842a65d8798934dddb1c0283f5d59eb388919a9a861985"
+    },
+    {
+      "name": "json-depth-64",
+      "file": "vectors/json-depth-64.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7ac24b1023e5808e750f71dd758744d593910bf743c6b9b378bc8f982c1eea22"
+    },
+    {
+      "name": "json-depth-65",
+      "file": "vectors/json-depth-65.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "message nesting deeper than 64 levels",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-traffic-rps-negative",
+      "file": "vectors/json-traffic-rps-negative.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "requests_per_second is negative",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-traffic-rps-nan",
+      "file": "vectors/json-traffic-rps-nan.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "requests_per_second is not finite",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-operation-kind-client",
+      "file": "vectors/json-operation-kind-client.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "Operation.kind is not SERVER, CONSUMER or INTERNAL",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-operation-kind-unspecified",
+      "file": "vectors/json-operation-kind-unspecified.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "Operation.kind is not SERVER, CONSUMER or INTERNAL",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-operation-kind-unknown-number",
+      "file": "vectors/json-operation-kind-unknown-number.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "enum number the schema does not define",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-attribute-key-strindex",
+      "file": "vectors/json-attribute-key-strindex.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "key_strindex is set",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-attribute-string-value-strindex",
+      "file": "vectors/json-attribute-string-value-strindex.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "string_value_strindex is set",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-attribute-empty-key",
+      "file": "vectors/json-attribute-empty-key.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "empty attribute key",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-baseline-empty",
+      "file": "vectors/json-baseline-empty.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "json-byte-order-mark",
+      "file": "vectors/json-byte-order-mark.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "JSON input starts with a byte order mark",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-invalid-utf8",
+      "file": "vectors/json-invalid-utf8.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "JSON input is not valid UTF-8",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-trailing-content",
+      "file": "vectors/json-trailing-content.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "content after the JSON object",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-chaos-empty-object-whitespace",
+      "file": "vectors/json-chaos-empty-object-whitespace.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720"
+    },
+    {
+      "name": "json-chaos-escaped-key-empty",
+      "file": "vectors/json-chaos-escaped-key-empty.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720"
+    },
+    {
+      "name": "json-chaos-escaped-key-nonempty",
+      "file": "vectors/json-chaos-escaped-key-nonempty.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "accept" },
+      "refusal": "chaos present: the baseline reader runs the baseline case only",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duplicate-field-two-names",
+      "file": "vectors/json-duplicate-field-two-names.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "one field set through its JSON name and its proto name",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-oneof-two-members",
+      "file": "vectors/json-oneof-two-members.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "two members of one oneof",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-digest-double-1e21",
+      "file": "vectors/json-digest-double-1e21.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "59a9392aa005482f972bb537301a07a6e9a21c63da96442700a313431a9acbe0"
+    },
+    {
+      "name": "json-digest-double-negative-zero",
+      "file": "vectors/json-digest-double-negative-zero.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "211a8fcce1ad46499c838521dedbde13bf633e35388aa46374578b930800fd67"
+    },
+    {
+      "name": "json-digest-bytes",
+      "file": "vectors/json-digest-bytes.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "03326e0958680f3585cd10c5eabd705f275fafd0a6fda4551388aa41f52530de"
+    },
+    {
+      "name": "json-digest-array-value",
+      "file": "vectors/json-digest-array-value.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "223c05df0f09e24d3688445eadcfb1d32c6162e6df979bf718d00a4a7be76d6e"
+    },
+    {
+      "name": "json-digest-non-ascii-string",
+      "file": "vectors/json-digest-non-ascii-string.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "c1d445b5baecae98acfef4b7ae3236dcb7c736651ac833deae7a8b608de3529c"
+    },
+    {
+      "name": "json-digest-escaped-string",
+      "file": "vectors/json-digest-escaped-string.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "48b0ea35d4e19ca335717948ad150bf9040bf8c32a07ba5fc2a31abf21e1659e"
+    },
+    {
+      "name": "json-bytes-unpadded",
+      "file": "vectors/json-bytes-unpadded.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "bytes not standard padded base64",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-bytes-url-safe",
+      "file": "vectors/json-bytes-url-safe.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "bytes not standard padded base64",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-int64-number-underflow",
+      "file": "vectors/json-int64-number-underflow.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "integer written as a JSON number that is not whole: 1e-400",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-uint32-number-underflow",
+      "file": "vectors/json-uint32-number-underflow.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "integer written as a JSON number that is not whole: 1e-400",
+      "graph_sha256": null
+    },
+    {
+      "name": "json-duration-negative-zero",
+      "file": "vectors/json-duration-negative-zero.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "a27c64430868573a8a9a017c897f1be8ae7db7de3c7ec026bbc24ec5a31a9ced"
+    },
+    {
+      "name": "json-duration-max",
+      "file": "vectors/json-duration-max.json",
+      "format": "json",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "1f1bdcab4d1ff02a27b31f598a6e029d34f518f6337124229eff2d28a2bec85f"
+    },
+    {
+      "name": "yaml-baseline-chaos-absent",
+      "file": "vectors/yaml-baseline-chaos-absent.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720"
+    },
+    {
+      "name": "yaml-chaos-empty-object",
+      "file": "vectors/yaml-chaos-empty-object.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720"
+    },
+    {
+      "name": "yaml-chaos-null",
+      "file": "vectors/yaml-chaos-null.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "chaos is null: an empty chaos is spelled only as absent or {}",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-chaos-bare-key",
+      "file": "vectors/yaml-chaos-bare-key.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "chaos is null: an empty chaos is spelled only as absent or {}",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-chaos-nonempty",
+      "file": "vectors/yaml-chaos-nonempty.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "accept" },
+      "refusal": "chaos present: the baseline reader runs the baseline case only",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-anchor-alias",
+      "file": "vectors/yaml-anchor-alias.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML anchors and aliases are not allowed",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-merge-key",
+      "file": "vectors/yaml-merge-key.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML merge keys are not allowed",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-duplicate-key",
+      "file": "vectors/yaml-duplicate-key.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "duplicate YAML key: traffic",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-banned-attribute",
+      "file": "vectors/yaml-banned-attribute.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline attribute key banned: exception.*",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-baseline-null",
+      "file": "vectors/yaml-baseline-null.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline graph missing: a bare baseline: is null",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-explicit-tag",
+      "file": "vectors/yaml-explicit-tag.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML explicit tags are not allowed: !!str",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-nonspecific-tag",
+      "file": "vectors/yaml-nonspecific-tag.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML explicit tags are not allowed: the non-specific tag !",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-multiple-documents",
+      "file": "vectors/yaml-multiple-documents.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML input holds more than one document",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-plain-date-is-string",
+      "file": "vectors/yaml-plain-date-is-string.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "0a18313d9624847b556da9233340e57337bfd492ae7c81f2c7e78e82031cd5ce"
+    },
+    {
+      "name": "yaml-plain-underscore-digits-is-string",
+      "file": "vectors/yaml-plain-underscore-digits-is-string.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "b5cfc585ac574db48f0d6c135ff2747e5583c183fd30c36c81074832a1943197"
+    },
+    {
+      "name": "yaml-plain-leading-zero-int-is-decimal",
+      "file": "vectors/yaml-plain-leading-zero-int-is-decimal.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "2d518b7e206e56562ad5fc0c6a0e933e15099402a752b5de3d8b6daf2481b0c6"
+    },
+    {
+      "name": "yaml-int64-number-above-2p53",
+      "file": "vectors/yaml-int64-number-above-2p53.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "64-bit integer written as a JSON number above 2^53",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-int64-quoted-above-2p53",
+      "file": "vectors/yaml-int64-quoted-above-2p53.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "ec53b044331ba513314f049bec7c043d68ca404964791f77abe5dcca4c5f71a6"
+    },
+    {
+      "name": "yaml-depth-64",
+      "file": "vectors/yaml-depth-64.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7ac24b1023e5808e750f71dd758744d593910bf743c6b9b378bc8f982c1eea22"
+    },
+    {
+      "name": "yaml-depth-65",
+      "file": "vectors/yaml-depth-65.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "message nesting deeper than 64 levels",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-traffic-rps-inf",
+      "file": "vectors/yaml-traffic-rps-inf.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "requests_per_second is not finite",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-directive-yaml",
+      "file": "vectors/yaml-directive-yaml.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML directives are not allowed: %YAML",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-directive-tag",
+      "file": "vectors/yaml-directive-tag.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML directives are not allowed: %TAG",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-empty",
+      "file": "vectors/yaml-empty.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML input is empty",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-local-tag",
+      "file": "vectors/yaml-local-tag.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML explicit tags are not allowed: !local",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-verbatim-tag",
+      "file": "vectors/yaml-verbatim-tag.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML explicit tags are not allowed: a verbatim tag",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-tag-on-key",
+      "file": "vectors/yaml-tag-on-key.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML explicit tags are not allowed: on a key",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-tag-on-mapping",
+      "file": "vectors/yaml-tag-on-mapping.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML explicit tags are not allowed: on a mapping",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-tag-on-sequence",
+      "file": "vectors/yaml-tag-on-sequence.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "YAML explicit tags are not allowed: on a sequence",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-quoted-merge-key",
+      "file": "vectors/yaml-quoted-merge-key.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "unknown field: a quoted << is an ordinary key",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-octal-int",
+      "file": "vectors/yaml-octal-int.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "2d518b7e206e56562ad5fc0c6a0e933e15099402a752b5de3d8b6daf2481b0c6"
+    },
+    {
+      "name": "yaml-hex-int",
+      "file": "vectors/yaml-hex-int.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "2d518b7e206e56562ad5fc0c6a0e933e15099402a752b5de3d8b6daf2481b0c6"
+    },
+    {
+      "name": "yaml-float-leading-dot",
+      "file": "vectors/yaml-float-leading-dot.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "49f1d642791aa7ee98c4eafd6f2d2f61538bb8f9a33bd3f5cc31bb7dd2da1f8d"
+    },
+    {
+      "name": "yaml-float-trailing-dot",
+      "file": "vectors/yaml-float-trailing-dot.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "0ae1c2b874030643593e158f94016d1d996c4cc5abac236726b4198f531534b3"
+    },
+    {
+      "name": "yaml-float-plus-sign",
+      "file": "vectors/yaml-float-plus-sign.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "269fa1e1deb6e7494c62b3aa8666dbb4987b000295c14cda1e3f1b630125d9fe"
+    },
+    {
+      "name": "yaml-float-inf",
+      "file": "vectors/yaml-float-inf.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "a57cd58eaf419c9d526db355581726bf0423306a889b4c18a2092b5ded702a60"
+    },
+    {
+      "name": "yaml-float-nan",
+      "file": "vectors/yaml-float-nan.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "8d7a2d75f6e6f6c35abcc3c52c525a9b2beb51adf1719a64dbec51101d1bf4eb"
+    },
+    {
+      "name": "yaml-plain-yes-is-string",
+      "file": "vectors/yaml-plain-yes-is-string.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "cbb331e530e46f1d2db78c21eb01fea06a48df39790ea713e2b70d5d17b3d0c1"
+    },
+    {
+      "name": "yaml-plain-on-is-string",
+      "file": "vectors/yaml-plain-on-is-string.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "03ab3e1722ad311b5a6934856a4cb08fd1b4177cd068ff44a5438f9b931ee6b7"
+    },
+    {
+      "name": "yaml-plain-0b-is-string",
+      "file": "vectors/yaml-plain-0b-is-string.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "8577670e6d9edf45955b7225933d00e72f3074c9effab35fae08fe16458c1e5b"
+    },
+    {
+      "name": "yaml-nel-character",
+      "file": "vectors/yaml-nel-character.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "U+0085 in YAML input",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-line-separator",
+      "file": "vectors/yaml-line-separator.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "U+2028 in YAML input",
+      "graph_sha256": null
+    },
+    {
+      "name": "yaml-paragraph-separator-in-comment",
+      "file": "vectors/yaml-paragraph-separator-in-comment.yaml",
+      "format": "yaml",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "U+2029 in YAML input, in a comment",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-baseline-chaos-absent",
+      "file": "vectors/binary-baseline-chaos-absent.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720"
+    },
+    {
+      "name": "binary-chaos-empty-once",
+      "file": "vectors/binary-chaos-empty-once.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720"
+    },
+    {
+      "name": "binary-chaos-empty-twice",
+      "file": "vectors/binary-chaos-empty-twice.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "field 3 occurs more than once",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-chaos-nonempty",
+      "file": "vectors/binary-chaos-nonempty.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "accept" },
+      "refusal": "chaos present: the baseline reader runs the baseline case only",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-chaos-empty-then-nonempty",
+      "file": "vectors/binary-chaos-empty-then-nonempty.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "field 3 occurs more than once",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-chaos-wrong-wire-type-varint",
+      "file": "vectors/binary-chaos-wrong-wire-type-varint.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "field 3 has wire type 0, want 2",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-chaos-wrong-wire-type-fixed32",
+      "file": "vectors/binary-chaos-wrong-wire-type-fixed32.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "field 3 has wire type 5, want 2",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-unknown-field-at-depth",
+      "file": "vectors/binary-unknown-field-at-depth.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "unknown field at depth: Service field 99",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-unknown-field-top-level",
+      "file": "vectors/binary-unknown-field-top-level.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "unknown field: Payload field 4",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-banned-attribute",
+      "file": "vectors/binary-banned-attribute.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline attribute key banned: error.type",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-truncated",
+      "file": "vectors/binary-truncated.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "malformed protobuf: truncated",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-baseline-absent",
+      "file": "vectors/binary-baseline-absent.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "baseline graph missing: no Payload field 1",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-chaos-empty-message-nonzero-length",
+      "file": "vectors/binary-chaos-empty-message-nonzero-length.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "empty chaos spelled other than field 3 with length 0",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-baseline-empty",
+      "file": "vectors/binary-baseline-empty.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "binary-chaos-overlong-tag",
+      "file": "vectors/binary-chaos-overlong-tag.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "field 3 tag not in its shortest form",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-chaos-overlong-length",
+      "file": "vectors/binary-chaos-overlong-length.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "field 3 length not in its shortest form",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-chaos-group",
+      "file": "vectors/binary-chaos-group.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "field 3 has wire type 3, want 2",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-chaos-fixed64",
+      "file": "vectors/binary-chaos-fixed64.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "field 3 has wire type 1, want 2",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-invalid-utf8-string",
+      "file": "vectors/binary-invalid-utf8-string.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "a string field is not valid UTF-8",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-depth-64",
+      "file": "vectors/binary-depth-64.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "accept", "csharp_decode_strict": "accept" },
+      "refusal": null,
+      "graph_sha256": "7ac24b1023e5808e750f71dd758744d593910bf743c6b9b378bc8f982c1eea22"
+    },
+    {
+      "name": "binary-depth-65",
+      "file": "vectors/binary-depth-65.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "message nesting deeper than 64 levels",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-operation-kind-unknown",
+      "file": "vectors/binary-operation-kind-unknown.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "enum number the schema does not define",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-duration-not-normalized",
+      "file": "vectors/binary-duration-not-normalized.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "Duration nanos out of range",
+      "graph_sha256": null
+    },
+    {
+      "name": "binary-duration-out-of-range",
+      "file": "vectors/binary-duration-out-of-range.binpb.hex",
+      "format": "binary",
+      "subject": "payload",
+      "expect": { "go_baseline_strict": "refuse", "csharp_decode_strict": "refuse" },
+      "refusal": "Duration seconds out of range",
+      "graph_sha256": null
+    }
+  ]
+}

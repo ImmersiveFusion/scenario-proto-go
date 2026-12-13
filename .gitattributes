@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+# Generated code: collapsed in diffs; a human reviews the submodule bump, never this.
+*.pb.go linguist-generated=true
+
+# The embedded golden vectors are byte-exact copies of scenario-proto's
+# conformance/. Never convert line endings in them.
+/conformance/testdata/** -text
+
+# Tooling that has no place in a source archive.
+/.github export-ignore
+/tools export-ignore
