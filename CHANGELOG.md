@@ -31,3 +31,6 @@ All notable changes to this module are recorded here. Versions follow the
 - CI (`build-check`): codegen and conformance drift, the submodule and OTel pin
   checks, the `go list -deps` allowlist, gofmt, vet and tests.
 - `CODEOWNERS`, rulesets as code, and Renovate in submodule tag mode.
+- Docs: a README quick start and a copy-and-paste example, and
+  `docs/reference.md` for the decoder API, its rules, the `conformance`
+  package, the `scenario-conformance` command and the `make` targets.
