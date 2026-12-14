@@ -1,0 +1,164 @@
+name: Quick start
+
+# Runs the README quick start (go get of the released module, the README's
+# program, and the refusal step) and the copy-and-paste example on a GitHub
+# runner, and checks that the program prints what the README says it will.
+# Each failure names the README step that broke. The quick start uses the
+# released module from the Go proxy, not the commit under test; the checkout
+# is only for the README and the conformance manifest. It needs no secrets.
+# It reaches only public hosts: GitHub, raw.githubusercontent.com and the Go
+# proxy.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quickstart-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quickstart:
+    name: README quick start (Go module v0.1.1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Use exactly the Go the job sets up, never a downloaded toolchain, so
+      # the run proves the minimum version the README names.
+      GOTOOLCHAIN: local
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          path: scenario-proto-go
+          persist-credentials: false
+
+      - name: Prepare the output folder
+        run: mkdir -p "$RUNNER_TEMP/quickstart-output"
+
+      # The job runs copies of the README's program and YAML; this fails when
+      # they drift from README.md.
+      - name: The copies still match the README
+        run: bash scenario-proto-go/.github/quickstart/check-readme.sh "$PWD/scenario-proto-go"
+
+      # The README asks for "Go 1.26.0 or newer"; go.mod says "go 1.26.0".
+      # This is that minimum. No module cache: the demo module starts empty.
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.0'
+          cache: false
+
+      - name: Check the Go version
+        run: |
+          go version | tee "$RUNNER_TEMP/quickstart-output/go-version.txt"
+          go version | grep -q ' go1\.26\.0 ' || { echo "::error::Prerequisites: expected Go 1.26.0"; exit 1; }
+
+      - name: Step 1, create a module for the program
+        run: |
+          mkdir scenario-demo
+          cd scenario-demo
+          go mod init example.com/scenario-demo 2>&1 | tee "$RUNNER_TEMP/quickstart-output/step1.txt"
+          grep -qF 'creating new go.mod: module example.com/scenario-demo' "$RUNNER_TEMP/quickstart-output/step1.txt" \
+            || { echo "::error::README step 1: go mod init did not report creating go.mod"; exit 1; }
+
+      - name: Step 2, add the module at v0.1.1
+        working-directory: scenario-demo
+        run: |
+          go get github.com/ImmersiveFusion/scenario-proto-go@v0.1.1 2>&1 | tee "$RUNNER_TEMP/quickstart-output/step2.txt"
+          grep -qF 'added github.com/ImmersiveFusion/scenario-proto-go v0.1.1' "$RUNNER_TEMP/quickstart-output/step2.txt" \
+            || { echo "::error::README step 2: go get did not report adding scenario-proto-go v0.1.1"; exit 1; }
+
+      # Stands in for "save this complete program as main.go": the program is
+      # the README's, checked above.
+      - name: Step 3, save the README program as main.go
+        run: cp scenario-proto-go/.github/quickstart/main.go scenario-demo/main.go
+
+      - name: Step 4, resolve the dependencies
+        working-directory: scenario-demo
+        run: |
+          go mod tidy 2>&1 | tee "$RUNNER_TEMP/quickstart-output/step4.txt"
+          test -s go.sum || { echo "::error::README step 4: go mod tidy wrote no go.sum"; exit 1; }
+          go list -m github.com/ImmersiveFusion/scenario-proto-go | tee -a "$RUNNER_TEMP/quickstart-output/step4.txt" \
+            | grep -qx 'github.com/ImmersiveFusion/scenario-proto-go v0.1.1' \
+            || { echo "::error::README step 4: the module is not at v0.1.1 after go mod tidy"; exit 1; }
+
+      - name: Step 5, download the two example scenarios
+        working-directory: scenario-demo
+        run: |
+          curl -fsSLO https://raw.githubusercontent.com/ImmersiveFusion/scenario-proto/0.1.1/examples/object-store-baseline-only.json
+          curl -fsSLO https://raw.githubusercontent.com/ImmersiveFusion/scenario-proto/0.1.1/examples/object-store-outage.json
+          test -s object-store-baseline-only.json && test -s object-store-outage.json \
+            || { echo "::error::README step 5: an example scenario did not download"; exit 1; }
+
+      - name: Step 6, run the program on the healthy system
+        working-directory: scenario-demo
+        run: |
+          out="$RUNNER_TEMP/quickstart-output/step6.txt"
+          status=0
+          go run . object-store-baseline-only.json > "$out" 2>&1 || status=$?
+          cat "$out"
+          [ "$status" -eq 0 ] || { echo "::error::README step 6: go run exited with $status"; exit 1; }
+          grep -qx 'accepted: object-store-example' "$out" \
+            || { echo "::error::README step 6: no 'accepted: object-store-example' line"; exit 1; }
+          grep -qx 'services: 3, calls: 3' "$out" \
+            || { echo "::error::README step 6: no 'services: 3, calls: 3' line"; exit 1; }
+          grep -qxE 'graph digest: [0-9a-f]{64}' "$out" \
+            || { echo "::error::README step 6: no 'graph digest:' line with 64 lowercase hex characters"; exit 1; }
+
+      - name: Step 7, run it on the outage and expect a refusal
+        working-directory: scenario-demo
+        run: |
+          out="$RUNNER_TEMP/quickstart-output/step7.txt"
+          status=0
+          go run . object-store-outage.json > "$out" 2>&1 || status=$?
+          cat "$out"
+          echo "exit code: $status" >> "$out"
+          [ "$status" -eq 1 ] || { echo "::error::README step 7: expected exit status 1, got $status"; exit 1; }
+          grep -m1 '^refused: ' "$out" \
+            | grep -qF 'refused: decoder: payload refused: json: chaos is present and not exactly {}' \
+            || { echo "::error::README step 7: no line starting 'refused: decoder: payload refused: json: chaos is present and not exactly {}'"; exit 1; }
+
+      # Stands in for the README's "cat > scenario.yaml <<'EOF'" heredoc: the
+      # same bytes, from the copy checked above. The PowerShell 7 version of
+      # this example is not run: the job is bash on Linux only.
+      - name: Copy-and-paste example, the YAML scenario
+        working-directory: scenario-demo
+        run: |
+          cp ../scenario-proto-go/.github/quickstart/scenario.yaml scenario.yaml
+          out="$RUNNER_TEMP/quickstart-output/copy-and-paste.txt"
+          status=0
+          go run . scenario.yaml > "$out" 2>&1 || status=$?
+          cat "$out"
+          [ "$status" -eq 0 ] || { echo "::error::README copy-and-paste example: go run exited with $status"; exit 1; }
+          grep -qx 'accepted: object-store-example' "$out" \
+            || { echo "::error::README copy-and-paste example: no 'accepted: object-store-example' line"; exit 1; }
+          grep -qx 'services: 2, calls: 1' "$out" \
+            || { echo "::error::README copy-and-paste example: no 'services: 2, calls: 1' line"; exit 1; }
+          readme_digest='7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720'
+          manifest_digest="$(jq -r '.vectors[] | select(.name == "yaml-baseline-chaos-absent") | .graph_sha256' ../scenario-proto-go/conformance/testdata/manifest.json)"
+          [ "$manifest_digest" = "$readme_digest" ] \
+            || { echo "::error::README copy-and-paste example: the README digest differs from conformance/testdata/manifest.json ($manifest_digest)"; exit 1; }
+          grep -qx "graph digest: $readme_digest" "$out" \
+            || { echo "::error::README copy-and-paste example: the program's digest is not $readme_digest"; exit 1; }
+
+      - name: Upload the command output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quickstart-output
+          path: ${{ runner.temp }}/quickstart-output
+          retention-days: 30
+
+      # The job starts no containers or background processes; this only
+      # removes the demo module.
+      - name: Clean up
+        if: always()
+        run: rm -rf scenario-demo
