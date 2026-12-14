@@ -1,120 +1,326 @@
 # scenario-proto-go
 
-Go bindings and a reference decoder for
-[scenario-proto](https://github.com/ImmersiveFusion/scenario-proto), the
-Immersive Fusion protobuf definitions for scenario payloads. This repo is laid
-out like
-[opentelemetry-proto-go](https://github.com/open-telemetry/opentelemetry-proto-go):
-the `.proto` files live in `scenario-proto`, pulled in here as a git submodule
-pinned at a release tag, and this repo commits the Go code generated from them.
+Go bindings and a strict reference decoder for
+[scenario-proto](https://github.com/ImmersiveFusion/scenario-proto), a
+portable file format that describes a software system when it is healthy (the
+baseline half) and the faults that break it (the chaos half). Use this module
+when your Go program reads scenario files, and above all when it is a producer
+that sends real traffic: its decoder reads the baseline half only and refuses
+any payload that carries a fault, so the program can never act on one. It does
+not decode the chaos half; the C# reader `IF.Scenario.Proto` in
+`scenario-proto` decodes the full payload. A change to the format itself
+belongs in `scenario-proto`, not here.
 
 > **Status: development.** Every package is `v1development`. Anything may
 > change between releases until a package drops the `development` suffix.
 
+A **strict** decoder **refuses** (rejects with a reason, acting on none of
+it) any scenario that breaks the rules in `scenario-proto`'s specification.
+The **graph digest** is a SHA-256 fingerprint of the healthy system (the
+baseline graph) that every conforming reader computes the same way.
+
+- [Quick start](#quick-start)
+- [Copy-and-paste example](#copy-and-paste-example)
+- [Packages](#packages)
+- [Building from source](#building-from-source)
+- [Contributing](#contributing)
+- [For AI agents](#for-ai-agents)
+- [License](#license)
+
+## Quick start
+
+Read a scenario, check it against the strict rules, and print its graph
+digest.
+
+You need Go 1.26.0 or newer and `curl`. Run the commands in bash or zsh
+(on Windows, Git Bash or WSL). They also work in PowerShell 7, except where a
+step shows a separate PowerShell line.
+
+1. Create a module for the program, and stay in its folder for every later
+   step:
+
+   ```sh
+   mkdir scenario-demo
+   cd scenario-demo
+   go mod init example.com/scenario-demo
+   ```
+
+   Go reports `creating new go.mod: module example.com/scenario-demo`.
+
+2. Add this module at the first release, `v0.1.1`:
+
+   ```sh
+   go get github.com/ImmersiveFusion/scenario-proto-go@v0.1.1
+   ```
+
+   Go reports that it added `github.com/ImmersiveFusion/scenario-proto-go v0.1.1`.
+   Do not use `v0.1.0`: it is retracted and holds no code.
+
+3. Save this complete program as `scenario-demo/main.go`:
+
+   ```go
+   package main
+
+   import (
+   	"errors"
+   	"fmt"
+   	"os"
+   	"path/filepath"
+
+   	"github.com/ImmersiveFusion/scenario-proto-go/decoder"
+   )
+
+   func main() {
+   	if len(os.Args) != 2 {
+   		fmt.Fprintln(os.Stderr, "usage: scenario-demo <file.json | file.yaml | file.binpb>")
+   		os.Exit(2)
+   	}
+   	b, err := os.ReadFile(os.Args[1])
+   	if err != nil {
+   		fmt.Fprintln(os.Stderr, err)
+   		os.Exit(1)
+   	}
+
+   	format := decoder.FormatBinary
+   	switch filepath.Ext(os.Args[1]) {
+   	case ".json":
+   		format = decoder.FormatJSON
+   	case ".yaml", ".yml":
+   		format = decoder.FormatYAML
+   	}
+
+   	p, err := decoder.DecodeBaselineStrict(b, format)
+   	if errors.Is(err, decoder.ErrRefused) {
+   		fmt.Fprintln(os.Stderr, "refused:", err)
+   		os.Exit(1)
+   	}
+   	if err != nil {
+   		fmt.Fprintln(os.Stderr, err)
+   		os.Exit(1)
+   	}
+
+   	g := p.GetBaseline()
+   	digest, err := decoder.GraphDigest(g)
+   	if err != nil {
+   		fmt.Fprintln(os.Stderr, err)
+   		os.Exit(1)
+   	}
+   	fmt.Println("accepted:", g.GetName())
+   	fmt.Printf("services: %d, calls: %d\n", len(g.GetServices()), len(g.GetCalls()))
+   	fmt.Println("graph digest:", digest)
+   }
+   ```
+
+4. Resolve the dependencies:
+
+   ```sh
+   go mod tidy
+   ```
+
+   The command finishes without an error and writes `go.sum`.
+
+5. Download the two example scenarios from `scenario-proto` `0.1.1`, the
+   release this module is generated from:
+
+   ```sh
+   curl -fsSLO https://raw.githubusercontent.com/ImmersiveFusion/scenario-proto/0.1.1/examples/object-store-baseline-only.json
+   curl -fsSLO https://raw.githubusercontent.com/ImmersiveFusion/scenario-proto/0.1.1/examples/object-store-outage.json
+   ```
+
+   In PowerShell, type `curl.exe` instead of `curl`, so that PowerShell does
+   not run its own web command.
+
+6. Run the program on the healthy system:
+
+   ```sh
+   go run . object-store-baseline-only.json
+   ```
+
+   You see:
+
+   ```text
+   accepted: object-store-example
+   services: 3, calls: 3
+   graph digest: <64 hex characters>
+   ```
+
+7. Run it on the same system with its outage:
+
+   ```sh
+   go run . object-store-outage.json
+   ```
+
+   The decoder refuses it, because the file carries faults. The line starts
+   with:
+
+   ```text
+   refused: decoder: payload refused: json: chaos is present and not exactly {}
+   ```
+
+   followed by the chaos it found, and the program exits with status 1. This
+   is the baseline reader doing its job: it never acts on a fault.
+
+Every refusal wraps `decoder.ErrRefused`, so test for it with `errors.Is`.
+The rules are listed in [docs/reference.md](docs/reference.md#the-rules-decodebaselinestrict-enforces).
+
+## Copy-and-paste example
+
+A scenario written by hand in YAML: two services, one call between them, and
+no faults. Run this block in bash or zsh, in the `scenario-demo` folder from
+the quick start. It is complete; paste it unchanged. The PowerShell 7 version
+follows it.
+
+```sh
+cat > scenario.yaml <<'EOF'
+baseline:
+  name: object-store-example
+  services:
+    - id: web
+      resource:
+        attributes:
+          - key: service.name
+            value: { stringValue: storefront-web }
+      operations:
+        - id: get-product
+          kind: SPAN_KIND_SERVER
+          attributes:
+            - key: http.route
+              value: { stringValue: "/products/{id}" }
+          latency: { mean: 0.040s, stddev: 0.010s }
+    - id: store
+      resource:
+        attributes:
+          - key: service.name
+            value: { stringValue: object-store }
+      operations:
+        - id: get-object
+          kind: SPAN_KIND_SERVER
+          attributes:
+            - key: http.route
+              value: { stringValue: "/{bucket}/{key}" }
+          latency: { mean: 0.025s, stddev: 0.008s }
+  calls:
+    - id: web-get-object
+      from: { serviceId: web, operationId: get-product }
+      to: { serviceId: store, operationId: get-object }
+      attributes:
+        - key: server.address
+          value: { stringValue: objects.example.com }
+      timeout: 2s
+      retries: 2
+traffic:
+  requestsPerSecond: 10
+  roots:
+    - operation: { serviceId: web, operationId: get-product }
+      weight: 1
+  duration: 600s
+EOF
+go run . scenario.yaml
+```
+
+In PowerShell 7 (it writes the file as UTF-8 without a byte order mark, which the decoder requires):
+
+```powershell
+@'
+baseline:
+  name: object-store-example
+  services:
+    - id: web
+      resource:
+        attributes:
+          - key: service.name
+            value: { stringValue: storefront-web }
+      operations:
+        - id: get-product
+          kind: SPAN_KIND_SERVER
+          attributes:
+            - key: http.route
+              value: { stringValue: "/products/{id}" }
+          latency: { mean: 0.040s, stddev: 0.010s }
+    - id: store
+      resource:
+        attributes:
+          - key: service.name
+            value: { stringValue: object-store }
+      operations:
+        - id: get-object
+          kind: SPAN_KIND_SERVER
+          attributes:
+            - key: http.route
+              value: { stringValue: "/{bucket}/{key}" }
+          latency: { mean: 0.025s, stddev: 0.008s }
+  calls:
+    - id: web-get-object
+      from: { serviceId: web, operationId: get-product }
+      to: { serviceId: store, operationId: get-object }
+      attributes:
+        - key: server.address
+          value: { stringValue: objects.example.com }
+      timeout: 2s
+      retries: 2
+traffic:
+  requestsPerSecond: 10
+  roots:
+    - operation: { serviceId: web, operationId: get-product }
+      weight: 1
+  duration: 600s
+'@ | Set-Content scenario.yaml
+go run . scenario.yaml
+```
+
+You see:
+
+```text
+accepted: object-store-example
+services: 2, calls: 1
+graph digest: 7d21cb5266ce1cd9cc1037955b68f55c79ab72bf2c9c987349c6583b49cad720
+```
+
+This scenario is the conformance vector `yaml-baseline-chaos-absent`, and the
+digest is the one [conformance/testdata/manifest.json](conformance/testdata/manifest.json)
+records for it. The C# reader in `scenario-proto` computes the same digest.
+
 ## Packages
 
-| Package | Import path | Binary maturity | JSON maturity |
-|---|---|---|---|
-| baseline | `github.com/ImmersiveFusion/scenario-proto-go/baseline/v1development` | Development | Development |
-| chaos | `github.com/ImmersiveFusion/scenario-proto-go/chaos/v1development` | Development | Development |
-| payload | `github.com/ImmersiveFusion/scenario-proto-go/payload/v1development` | Development | Development |
-| decoder | `github.com/ImmersiveFusion/scenario-proto-go/decoder` | Development | Development |
-| conformance | `github.com/ImmersiveFusion/scenario-proto-go/conformance` | Development | Development |
+| Package | Import path |
+| --- | --- |
+| baseline | `github.com/ImmersiveFusion/scenario-proto-go/baseline/v1development` |
+| chaos | `github.com/ImmersiveFusion/scenario-proto-go/chaos/v1development` |
+| payload | `github.com/ImmersiveFusion/scenario-proto-go/payload/v1development` |
+| decoder | `github.com/ImmersiveFusion/scenario-proto-go/decoder` |
+| conformance | `github.com/ImmersiveFusion/scenario-proto-go/conformance` |
 
-- **baseline** is a system when it is healthy: services, operations, calls and
-  traffic. It imports only OpenTelemetry protos and Google well-known types.
-- **chaos** is the faults that break it. It imports baseline.
-- **payload** is the merge of the two. It imports both.
-- **decoder** is the hand-written reference decoder for the baseline half. It
-  imports the baseline package only, never chaos or payload, and CI enforces
-  that with a `go list -deps` allowlist.
-- **conformance** embeds the golden vectors from `scenario-proto` (Go module
-  downloads do not include submodule contents) and returns them through
-  `conformance.Vectors()`.
+The `.proto` files live in `scenario-proto`, pulled in here as a git submodule
+pinned at a release tag, and this repository commits the Go code generated
+from them. The layout follows
+[opentelemetry-proto-go](https://github.com/open-telemetry/opentelemetry-proto-go).
+OpenTelemetry types are not generated here: they come from
+[`go.opentelemetry.io/proto/otlp`](https://pkg.go.dev/go.opentelemetry.io/proto/otlp).
 
-OpenTelemetry types are not generated here. The OTel imports map onto
-[`go.opentelemetry.io/proto/otlp`](https://pkg.go.dev/go.opentelemetry.io/proto/otlp),
-whose version is pinned in `go.mod` and checked in CI against the OTel proto
-tag that `scenario-proto` pins.
+The full reference (the decoder API, the rules it enforces, the graph digest,
+the `conformance` package and the `scenario-conformance` command) is in
+[docs/reference.md](docs/reference.md).
 
-> The generated packages arrive with the first submodule PR (see
-> [RELEASING.md](RELEASING.md)). Until then only `internal/...` and
-> `conformance` build.
-
-## The reference decoder
-
-```go
-p, err := decoder.DecodeBaselineStrict(b, decoder.FormatJSON)
-if errors.Is(err, decoder.ErrRefused) {
-	// The input breaks the refusal rule. It has no digest.
-}
-digest, err := decoder.GraphDigest(p.GetBaseline())
-```
-
-`DecodeBaselineStrict` implements the refusal rule in `scenario-proto`'s
-`docs/specification.md`:
-
-- **binary:** Payload field 3 (chaos) is accepted only once, as wire type 2
-  with length 0 (the two bytes `0x1a 0x00`). Any other form is refused.
-- **JSON:** strict `protojson` (unknown fields are errors), after a pre-pass
-  that refuses duplicate keys at any depth. `chaos` is accepted only when it is
-  absent or exactly `{}`. `null`, `{"faults": []}` and every other
-  empty-looking form are refused, so the baseline run has one spelling.
-- **YAML:** UTF-8 with no byte order mark, one document, no anchors,
-  aliases, merge keys, explicit tags (`!` included) or duplicate keys. Plain
-  scalars resolve by the YAML 1.2 core schema only, here and not in the YAML
-  library, so `2001-02-03` and `1_000` are strings and `010` is ten. It is
-  converted to JSON and the JSON rule applies.
-- **Every format:** the baseline graph is required (field 1, or a
-  `baseline` that is not `null`). Unknown fields at any depth are refused, and
-  so are baseline attributes keyed `http.response.status_code`,
-  `rpc.grpc.status_code`, `error.type`, `exception.*`, `otel.status_code` or
-  `otel.status_description` in the graph, resource, operation and call
-  attribute lists. A key inside a kvlist value is data.
-- **Values and limits** (`internal/semantic`, `internal/jsonvalues`): at
-  most 1 MiB of input and 64 message levels; defined enum values, with
-  `Operation.kind` SERVER, CONSUMER or INTERNAL; a finite, non-negative
-  `requests_per_second`; Durations not negative, in range and normalized,
-  and in JSON in the one spelling; a 64-bit integer as a JSON number at most
-  2^53; standard padded base64; no `key_strindex` or
-  `string_value_strindex`; no empty attribute key; no YAML directives.
-
-`GraphDigest` is `protojson` with fixed options (`UseProtoNames=false`,
-`EmitUnpopulated=false`, `UseEnumNumbers=false`), then RFC 8785 JSON
-Canonicalization (JCS), then SHA-256 as lowercase hex. Take a digest only of a
-Graph from an accepted payload: a refused input never gets one.
-
-## The digest command
-
-`cmd/scenario-conformance` runs a conformance directory through
-`DecodeBaselineStrict` and computes `graph_sha256` for every vector it
-accepts. It fails, and writes nothing, if any vector's result differs from
-`expect.go_baseline_strict`. `scenario-proto`'s `make conformance-update`
-runs it to fill the manifest:
+## Building from source
 
 ```sh
-go run ./cmd/scenario-conformance                                   # the embedded copy: name and digest per vector
-go run ./cmd/scenario-conformance -manifest ../scenario-proto/conformance/manifest.json -update
-go run ./cmd/scenario-conformance -manifest ../scenario-proto/conformance/manifest.json -check
-```
-
-## Building
-
-```sh
+git clone --recurse-submodules https://github.com/ImmersiveFusion/scenario-proto-go.git
+cd scenario-proto-go
 make test               # go test ./...
-make regen              # regenerate the bindings from the submodule
-make drift              # regenerate and fail on any diff
-make sync-conformance   # copy the submodule's conformance/ into conformance/testdata/
 make ci                 # everything CI runs
 ```
 
-`make regen` installs pinned `buf` and `protoc-gen-go` into `./.tools`. Clone
-with `--recurse-submodules`, or run `git submodule update --init --recursive`.
+`make regen` regenerates the bindings, and installs pinned `buf` and
+`protoc-gen-go` into `./.tools` first. Every target is listed in
+[docs/reference.md](docs/reference.md#make-targets).
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Releases are described in
 [RELEASING.md](RELEASING.md), and changes in [CHANGELOG.md](CHANGELOG.md).
+Report a security problem privately, as the organization's
+[security policy](https://github.com/ImmersiveFusion/.github/blob/main/SECURITY.md)
+describes, never in a public issue.
 
 ## For AI agents
 
